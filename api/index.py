@@ -1,15 +1,28 @@
 import sys
 import os
+from pathlib import Path
 
-# Add parent directory to path so we can import from Nobel Dashboard
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Add parent directory to path
+parent_dir = str(Path(__file__).parent.parent)
+if parent_dir not in sys.path:
+    sys.path.insert(0, parent_dir)
 
-# Import the Dash app from the main file
-from importlib.util import spec_from_file_location, module_from_spec
+try:
+    # Try direct import first
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "nobel_dashboard",
+        os.path.join(parent_dir, "Nobel Dashboard.py")
+    )
+    nobel_module = importlib.util.module_from_spec(spec)
+    sys.modules["nobel_dashboard"] = nobel_module
+    spec.loader.exec_module(nobel_module)
+    app = nobel_module.app
+except Exception as e:
+    print(f"Error loading Dash app: {e}", flush=True)
+    raise
 
-spec = spec_from_file_location("nobel_dashboard", os.path.join(os.path.dirname(os.path.dirname(__file__)), "Nobel Dashboard.py"))
-nobel_module = module_from_spec(spec)
-spec.loader.exec_module(nobel_module)
-
-# Export the app for Vercel
-app = nobel_module.app
+# WSGI handler for Vercel
+def handler(request):
+    """WSGI application handler for Vercel"""
+    return app(request.environ, request.start_response)
