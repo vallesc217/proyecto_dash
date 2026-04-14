@@ -1,18 +1,10 @@
 {
-  "buildCommand": "pip install -r requirements.txt",
-  "runtime": "python3.12",
+  "buildCommand": "echo 'No build needed for static site'",
+  "outputDirectory": ".",
   "rewrites": [
     {
       "source": "/(.*)",
-      "destination": "/api/index.py"
+      "destination": "/index.html"
     }
-  ],
-  "functions": {
-    "api/*.py": {
-      "runtime": "python3.12"
-    }
-  },
-  "env": {
-    "PYTHONUNBUFFERED": "1"
-  }
+  ]
 }
